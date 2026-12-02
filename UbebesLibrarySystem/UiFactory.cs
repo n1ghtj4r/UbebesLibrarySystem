@@ -214,8 +214,57 @@ internal static class UiFactory
         return new ComboBox { Name = name, Location = new Point(175, y), Size = new Size(220, 29), DropDownStyle = ComboBoxStyle.DropDownList, Font = new Font("Segoe UI", 10F, FontStyle.Regular), BackColor = Color.White, ForeColor = Slate, FlatStyle = FlatStyle.Flat };
     }
 
-    internal static DateTimePicker DatePicker(string name, int x, int y, int width = 220)
-    {
-        return new DateTimePicker { Name = name, Location = new Point(175, y), Size = new Size(220, 29), Format = DateTimePickerFormat.Short, Font = new Font("Segoe UI", 10F, FontStyle.Regular), CalendarMonthBackground = Color.White, CalendarForeColor = Slate };
+         internal static DateTimePicker DatePicker(string name, int x, int y, int width = 220)
+         {
+             return new DateTimePicker { Name = name, Location = new Point(175, y), Size = new Size(220, 29), Format = DateTimePickerFormat.Short, Font = new Font("Segoe UI", 10F, FontStyle.Regular), CalendarMonthBackground = Color.White, CalendarForeColor = Slate };
+         }
+
+         internal static Panel DashboardCard(string title, string value, Color accentColor, int x, int y, int width = 220, int height = 100)
+         {
+             var card = new Panel
+             {
+                 BackColor = Color.White,
+                 Location = new Point(x, y),
+                 Size = new Size(width, height),
+                 BorderStyle = BorderStyle.FixedSingle,
+                 Anchor = AnchorStyles.Top | AnchorStyles.Left
+             };
+             card.Paint += (s, e) => e.Graphics.DrawRectangle(new Pen(accentColor, 4), 0, 0, card.Width - 1, card.Height - 1);
+
+             var lblTitle = new Label { Text = title, AutoSize = true, Font = new Font("Segoe UI", 10F, FontStyle.Regular), ForeColor = Slate, Location = new Point(12, 12) };
+             var lblValue = new Label { Text = value, AutoSize = true, Font = new Font("Segoe UI", 24F, FontStyle.Bold), ForeColor = accentColor, Location = new Point(12, 36) };
+
+             card.Controls.Add(lblTitle);
+             card.Controls.Add(lblValue);
+             return card;
+         }
+
+         internal static Panel DashboardButton(string text, Color bgColor, int x, int y, int width = 160, int height = 60, EventHandler? onClick = null)
+         {
+             var btn = new Panel
+             {
+                 BackColor = bgColor,
+                 Location = new Point(x, y),
+                 Size = new Size(width, height),
+                 Cursor = Cursors.Hand,
+                 Anchor = AnchorStyles.Top | AnchorStyles.Left
+             };
+
+             var lblText = new Label
+             {
+                 Text = text,
+                 AutoSize = false,
+                 Size = new Size(width, height),
+                 TextAlign = ContentAlignment.MiddleCenter,
+                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                 ForeColor = Color.White,
+                 Dock = DockStyle.Fill
+             };
+             btn.Controls.Add(lblText);
+
+             if (onClick != null)
+                 btn.Click += onClick;
+
+             return btn;
+         }
     }
-}

@@ -1,4 +1,6 @@
-﻿namespace UbebesLibrarySystem
+﻿#nullable enable
+
+namespace UbebesLibrarySystem
 {
     partial class Form1
     {

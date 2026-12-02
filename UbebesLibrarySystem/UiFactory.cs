@@ -27,30 +27,47 @@ internal static class UiFactory
     internal static void ApplyModernStyle(Form form, string title)
     {
         const int headerHeight = 76;
+        const int contentInset = 16;
+        const int contentTop = headerHeight + 10;
+        var originalWidth = form.ClientSize.Width;
+        var originalHeight = form.ClientSize.Height;
+        var workArea = Screen.FromPoint(Cursor.Position).WorkingArea;
         var originalControls = form.Controls.Cast<Control>().ToArray();
-        foreach (var control in originalControls)
-        {
-            control.Location = new Point(control.Left, control.Top + headerHeight);
-            StyleControl(control);
-        }
 
-        form.ClientSize = new Size(form.ClientSize.Width, form.ClientSize.Height + headerHeight);
-        form.MinimumSize = new Size(form.ClientSize.Width, form.ClientSize.Height);
+        form.AutoScaleMode = AutoScaleMode.Dpi;
         form.StartPosition = FormStartPosition.CenterScreen;
         form.BackColor = Surface;
         form.ForeColor = Slate;
         form.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+        if (form.FormBorderStyle != FormBorderStyle.FixedDialog)
+        {
+            form.MaximizeBox = true;
+            form.MinimumSize = new Size(Math.Min(760, Math.Max(320, workArea.Width - 40)), Math.Min(560, Math.Max(320, workArea.Height - 40)));
+            form.MaximumSize = workArea.Size;
+        }
+
+        form.ClientSize = new Size(
+            Math.Min(originalWidth, Math.Max(320, workArea.Width - 40)),
+            Math.Min(originalHeight + headerHeight, Math.Max(320, workArea.Height - 80)));
 
         var contentSurface = new Panel
         {
             Name = "pnlContentSurface",
             BackColor = Color.White,
-            Location = new Point(16, headerHeight + 10),
-            Size = new Size(form.ClientSize.Width - 32, form.ClientSize.Height - headerHeight - 26),
-            Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
+            Location = new Point(contentInset, contentTop),
+            Size = new Size(Math.Max(1, form.ClientSize.Width - contentInset * 2), Math.Max(1, form.ClientSize.Height - contentTop - 16)),
+            Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+            AutoScroll = true,
+            AutoScrollMinSize = new Size(Math.Max(1, originalWidth - contentInset * 2), Math.Max(1, originalHeight - 26))
         };
-        form.Controls.Add(contentSurface);
-        contentSurface.SendToBack();
+
+        foreach (var control in originalControls)
+        {
+            control.Location = new Point(control.Left, control.Top + headerHeight);
+            StyleControl(control);
+            contentSurface.Controls.Add(control);
+            control.Location = new Point(control.Left - contentInset, control.Top - contentTop);
+        }
 
         var header = new Panel
         {
@@ -70,8 +87,8 @@ internal static class UiFactory
             Location = new Point(24, 21)
         };
         header.Controls.Add(headerTitle);
+        form.Controls.Add(contentSurface);
         form.Controls.Add(header);
-        header.BringToFront();
     }
 
     private static void StyleControl(Control control)

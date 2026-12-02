@@ -8,7 +8,7 @@ namespace UbebesLibrarySystem
 {
     public static class DbHelper
     {
-        public static string connString = "server=127.0.0.1;port=3306;userid=root;password=123456;database=ubebes_library_db;";
+        public static string connString = "server=localhost;user id=root;password=;database=ubebes_library";
         public static int CurrentUserId { get; set; }
         public static string CurrentUserRole { get; set; } = string.Empty;
 
